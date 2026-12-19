@@ -1,0 +1,11 @@
+opencv-python
+numpy
+pandas
+matplotlib
+pillow
+pytesseract
+easyocr
+transformers
+torch
+datasets
+jiwer

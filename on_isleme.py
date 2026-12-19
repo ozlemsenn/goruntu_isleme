@@ -115,8 +115,9 @@ def on_isle(goruntu, yontem="gri"):
 
 if __name__ == "__main__":
     proje_klasoru = Path(__file__).resolve().parent
-    fotograf_klasoru = proje_klasoru / "fotolar"
+    fotograf_klasoru = proje_klasoru / "fotograflar"
     cikti_klasoru = proje_klasoru / "on_isleme_ciktilari"
+    cikti_klasoru.mkdir(exist_ok=True)
     
 
     for dosya in sorted(fotograf_klasoru.iterdir()):
@@ -152,7 +153,3 @@ if __name__ == "__main__":
                 raise OSError(f"Görüntü kaydedilemedi: {cikti}")
 
             print(f"Kaydedildi: {cikti.name}")
-
-
-
-            

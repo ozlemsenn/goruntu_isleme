@@ -5,12 +5,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from PIL import Image, ImageOps
 
-from on_isleme import on_isle
-from edanurkod import OCR_ADLARI, ocr_oku_tek_kelime
 
 DONDURME = {}   # yan dönük fotoğraf varsa: {"dosya.jpg": "sol"}
-fotolar = sorted(f for f in glob.glob("fotolar/*") if f.lower().endswith((".jpg", ".jpeg", ".png")))
-print(len(fotolar), "fotoğraf bulundu:", [os.path.basename(f) for f in fotolar])
 
 def goster(resimler, basliklar=None, sutun=4, boyut=4):
     # Birden fazla resmi yan yana gösterir
@@ -186,29 +182,35 @@ def kelimeleri_kes(img, kutular, pay=10):
             for x, y, bw, bh in kutular]
 
 
-# Her fotoğrafta bulunan kelimeleri kutuyla göster
-for yol in fotolar:
-    img = fotograf_oku(yol, DONDURME.get(os.path.basename(yol)))
-    kutular, harf_h = kelimeleri_bul(img)
+# Dosya doğrudan çalıştırılınca (python ozlemkod.py) aşağıdaki kontroller çalışır;
+# başka bir dosyadan "from ozlemkod import kelimeleri_bul" yapılınca çalışmaz.
+if __name__ == "__main__":
+    fotolar = sorted(f for f in glob.glob("fotograflar/*") if f.lower().endswith((".jpg", ".jpeg", ".png")))
+    print(len(fotolar), "fotoğraf bulundu:", [os.path.basename(f) for f in fotolar])
 
-    cizim = img.copy()
-    for x, y, bw, bh in kutular:
-        cv2.rectangle(cizim, (x, y), (x + bw, y + bh), (0, 0, 255), 4)
-    print(os.path.basename(yol), "->", len(kutular), "kelime bulundu, harf yüksekliği:", harf_h)
-    goster([cizim], sutun=1, boyut=10)
+    # Her fotoğrafta bulunan kelimeleri kutuyla göster
+    for yol in fotolar:
+        img = fotograf_oku(yol, DONDURME.get(os.path.basename(yol)))
+        kutular, harf_h = kelimeleri_bul(img)
+
+        cizim = img.copy()
+        for x, y, bw, bh in kutular:
+            cv2.rectangle(cizim, (x, y), (x + bw, y + bh), (0, 0, 255), 4)
+        print(os.path.basename(yol), "->", len(kutular), "kelime bulundu, harf yüksekliği:", harf_h)
+        goster([cizim], sutun=1, boyut=10)
 
     # Kutu eleme deneyi: ele=False (eleme yok) ile ele=True (eleme var) karşılaştırması
-satirlar_ele = []
-for yol in fotolar:
-    ad = os.path.basename(yol)
-    txt = os.path.splitext(yol)[0] + ".txt"
-    gercek = len(open(txt, encoding="utf-8").read().split()) if os.path.exists(txt) else None
-    img = fotograf_oku(yol, DONDURME.get(ad))
-    satirlar_ele.append(dict(fotograf=ad, gercek_kelime=gercek,
-                             elemesiz=len(kelimeleri_bul(img, ele=False)[0]),
-                             elemeli=len(kelimeleri_bul(img, ele=True)[0])))
-tablo_ele = pd.DataFrame(satirlar_ele).set_index("fotograf")
-display(tablo_ele)
-print("Toplam fazladan kutu (elemesiz -> elemeli):",
-      int((tablo_ele.elemesiz - tablo_ele.gercek_kelime).clip(lower=0).sum()), "->",
-      int((tablo_ele.elemeli - tablo_ele.gercek_kelime).clip(lower=0).sum()))
+    satirlar_ele = []
+    for yol in fotolar:
+        ad = os.path.basename(yol)
+        txt = os.path.splitext(yol)[0] + ".txt"
+        gercek = len(open(txt, encoding="utf-8").read().split()) if os.path.exists(txt) else None
+        img = fotograf_oku(yol, DONDURME.get(ad))
+        satirlar_ele.append(dict(fotograf=ad, gercek_kelime=gercek,
+                                 elemesiz=len(kelimeleri_bul(img, ele=False)[0]),
+                                 elemeli=len(kelimeleri_bul(img, ele=True)[0])))
+    tablo_ele = pd.DataFrame(satirlar_ele).set_index("fotograf")
+    print(tablo_ele)
+    print("Toplam fazladan kutu (elemesiz -> elemeli):",
+          int((tablo_ele.elemesiz - tablo_ele.gercek_kelime).clip(lower=0).sum()), "->",
+          int((tablo_ele.elemeli - tablo_ele.gercek_kelime).clip(lower=0).sum()))

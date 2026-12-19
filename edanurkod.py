@@ -2,8 +2,10 @@ import time
 import cv2
 import numpy as np
 from PIL import Image
+import os
 import pytesseract
-pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+if os.name == "nt":   # sadece Windows'ta: Tesseract'ın kurulu olduğu yer
+    pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 import easyocr
 from transformers import TrOCRProcessor, VisionEncoderDecoderModel
 from jiwer import cer
@@ -46,7 +48,7 @@ def ocr_oku_tek_kelime(img_input):
 
     # 2. EasyOCR
     t0 = time.time()
-    img_gri = cv2.cvtColor(img_rgb, cv2.COLOR_BGR2GRAY)
+    img_gri = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2GRAY)
     res_easy = reader_easy.recognize(img_gri, detail=0)
     text_easy = " ".join(res_easy).strip()
     sonuclar['EasyOCR'] = {'metin': text_easy, 'sure': time.time() - t0}
