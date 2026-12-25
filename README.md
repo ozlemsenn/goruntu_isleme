@@ -16,7 +16,7 @@ Fotoğraf → [Kelime bulma ve kesme] → [Ön işleme, her kelimeye] → [OCR] 
 |---|---|---|
 | Melisa Kerimoğlu | Ön işleme: 10 yöntem, perspektif düzeltme | `on_isleme.py` |
 | Özlem Şen | Kelime bulma ve kesme, sistemin birleştirilmesi | `ozlemkod.py` |
-| Edanur | OCR karşılaştırma ve ölçüm | `edanurkod.py` |
+| Edanur Eylence | OCR karşılaştırma ve ölçüm | `edanurkod.py` |
 
 ## Dosyalar
 
@@ -28,6 +28,9 @@ Fotoğraf → [Kelime bulma ve kesme] → [Ön işleme, her kelimeye] → [OCR] 
 | `edanurkod.py` | Tesseract, EasyOCR ve TrOCR ile okuma; kelime doğruluğu ve CER |
 | `fotograflar/` | Test fotoğrafları (`kisi_kosul.jpg`) ve cevap anahtarları (`kisi_kosul.txt`) |
 | `on_isleme_ciktilari/` | Ön işleme yöntemlerinin örnek çıktıları |
+| `sonuclar/` | Deney 1 ve Deney 2–3'ün bütün ölçümleri (CSV) |
+| `rapor_gorselleri/` | Rapordaki tablolar (Word) ve şekiller |
+| `sunum/` | Final sunumu (PowerPoint) |
 | `requirements.txt` | Gerekli Python paketleri |
 
 ## Nasıl çalıştırılır?
@@ -60,12 +63,30 @@ Tesseract ayrıca kurulmalıdır (Windows'ta `C:\Program Files\Tesseract-OCR`).
 
 ## Veri
 
-- **IAM Handwriting Database** (test kümesinden 400 kelime), Hugging Face kopyası: `priyank-m/IAM_words_text_recognition`
+- **IAM Handwriting Database** (test kümesinden 1000 kelime), Hugging Face kopyası: `priyank-m/IAM_words_text_recognition`
 - **Kendi fotoğraflarımız:** iyi ışık, gölgeli, eğik, karanlık ve kareli kâğıt koşullarında el yazısı sayfalar
 
 ## Sonuçlar
 
-_Deneyler tamamlanınca eklenecek._
+Ayrıntılı sonuçlar `sonuclar/` klasöründe (CSV) ve `rapor_gorselleri/` klasöründe (tablolar ve şekiller).
+
+**Deney 1 – IAM, 1000 kelime (kelime doğruluğu, %)**
+
+| OCR | Ham | Otsu | Gauss + Otsu | Histogram + Otsu |
+|---|---|---|---|---|
+| TrOCR | **58,2** | 37,7 | 40,1 | 6,0 |
+| Tesseract | 10,7 | 10,8 | 11,0 | 2,8 |
+| EasyOCR | 8,7 | 8,7 | 7,1 | 0,6 |
+
+**Deney 2 – Kendi fotoğraflarımız, 9 sayfa (kelime doğruluğu, %)**
+
+| OCR | Ham | Otsu | Gauss + Otsu | Histogram + Otsu |
+|---|---|---|---|---|
+| TrOCR | 53,3 | 62,9 | **63,3** | 1,7 |
+| Tesseract | 29,8 | 37,2 | 41,0 | 4,1 |
+| EasyOCR | 27,1 | 22,3 | 25,1 | 2,4 |
+
+**Ana bulgu:** Ön işleme temiz taranmış yazıda (IAM) TrOCR'ın başarısını düşürüyor, telefon fotoğraflarında artırıyor. İyi ışıkta çekilmiş sayfalarda TrOCR kelimelerin %88–94'ünü doğru okudu. Kelime kutu elemesi fazladan kutuyu 77'den 33'e indirdi.
 
 ## Kaynaklar
 
